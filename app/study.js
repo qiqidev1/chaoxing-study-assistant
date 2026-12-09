@@ -708,17 +708,53 @@
     return clean(value);
   }
 
-  async function askQuestion(question, options, type) {
-    const response = await runtimeRequest({
-      type: 'study-answer-question',
-      payload: {
-        question: String(question || '').slice(0, 8000),
-        options: options.map((opt, index) => `${letterAt(index)}. ${clean(opt.text || opt)}`),
-        type: type || 'single',
-        material: clean(document.body ? document.body.innerText : '').slice(0, 3500),
-        images: [],
-      },
+  // 主进程直连答题：不依赖 MV3 service worker（扩展后台常不启动）。
+  // 走 preload 桥（dsh-study-cx action=answer -> ipcRenderer.invoke('cx-answer')）。
+  function askViaCx(payload) {
+    return new Promise((resolve) => {
+      let doc = document;
+      try { if (window.top && window.top.document) doc = window.top.document; } catch (_e) { doc = document; }
+      const reqId = 'ans-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      let done = false;
+      const finish = (data) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        try { doc.removeEventListener('dsh-study-cx-result', onResult); } catch (_e) {}
+        resolve(data || null);
+      };
+      const onResult = (event) => {
+        let parsed = null;
+        try { parsed = JSON.parse(String((event && event.detail) || '')); } catch (_e) { parsed = null; }
+        if (!parsed || parsed.reqId !== reqId) return;
+        finish(parsed.result || null);
+      };
+      const timer = setTimeout(() => finish(null), 180000);
+      try { doc.addEventListener('dsh-study-cx-result', onResult); } catch (_e) { return finish(null); }
+      try {
+        doc.dispatchEvent(new CustomEvent('dsh-study-cx', { detail: JSON.stringify({ reqId: reqId, action: 'answer', payload: payload }) }));
+      } catch (_e) { finish(null); }
     });
+  }
+
+  async function askQuestion(question, options, type) {
+    const body = {
+      question: String(question || '').slice(0, 8000),
+      options: options.map((opt, index) => `${letterAt(index)}. ${clean(opt.text || opt)}`),
+      type: type || 'single',
+      material: clean(document.body ? document.body.innerText : '').slice(0, 3500),
+      images: [],
+    };
+    let response = null;
+    try {
+      response = await runtimeRequest({ type: 'study-answer-question', payload: body });
+    } catch (_e) {
+      response = null;
+    }
+    if (!response || !response.ok) {
+      const fallback = await askViaCx(body);
+      if (fallback && fallback.ok !== false && (fallback.answer != null || fallback.text != null)) response = fallback;
+    }
     if (!response || !response.ok) {
       throw new Error((response && response.error) || '答题源没有返回答案');
     }
