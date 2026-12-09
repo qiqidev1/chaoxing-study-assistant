@@ -243,6 +243,7 @@
     if (/\/ananas\/modules\/book\//.test(u)) return 'mod-book';
     if (/\/ananas\/modules\/hyperlink\//.test(u)) return 'mod-link';
     if (/\/ananas\/modules\/work\//.test(u)) return 'mod-work';
+    if (/\/mooc-ans\/work\/(?:selectWorkQuestion|selectWork|doWork|look|view)/i.test(u)) return 'mod-work';
     if (/\/knowledge\/cards/.test(u)) return 'cards';
     // 大版本课程壳页（mooc2-ans/mycourse/stu）与目录帧（mooc2-ans/mycourse/studentcourse）
     if (/\/mooc2-ans\/mycourse\/studentcourse/.test(u)) return 'catalog';
@@ -1007,7 +1008,7 @@
   }
 
   function isCourseTaskPointContext() {
-    if (!/\/ananas\/modules\/work\//.test(location.href)) return false;
+    if (!/\/ananas\/modules\/work\/|\/mooc-ans\/work\/(?:selectWorkQuestion|selectWork|doWork|look|view)/i.test(location.href)) return false;
     let topHref = '';
     try { topHref = String(window.top && window.top.location && window.top.location.href || ''); } catch (_e) { /* cross-origin */ }
     if (/\/knowledge\/cards|\/mycourse\/studentstudy|\/mooc2-ans\/mycourse\/stu/i.test(topHref)) return true;
