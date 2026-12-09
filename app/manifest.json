@@ -1,0 +1,112 @@
+{
+  "manifest_version": 3,
+  "name": "学习通助手",
+  "short_name": "学习通助手",
+  "version": "8.0.0",
+  "description": "学习通助手桌面版：自动答题与自动刷课只处理当前打开的课程或作业；应用更新和学习通适配更新均可由用户选择。",
+  "icons": {
+    "192": "icon-192.png"
+  },
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://api.deepseek.com/*",
+    "https://api.moonshot.cn/*",
+    "https://api.openai.com/*",
+    "https://api.anthropic.com/*",
+    "https://ark.cn-beijing.volces.com/*",
+    "https://*.volces.com/*",
+    "https://*/*",
+    "https://*.chaoxing.com/*",
+    "https://*.chaoxing.cn/*",
+    "http://127.0.0.1:8899/*",
+    "http://localhost:8899/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.chaoxing.com/*",
+        "*://*.chaoxing.cn/*"
+      ],
+      "all_frames": true,
+      "run_at": "document_start",
+      "js": [
+        "edit-support.js"
+      ]
+    },
+    {
+      "matches": [
+        "*://*.chaoxing.com/*",
+        "*://*.chaoxing.cn/*"
+      ],
+      "js": [
+        "adapter.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://*.chaoxing.com/*",
+        "*://*.chaoxing.cn/*"
+      ],
+      "js": [
+        "study-gate.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://*.chaoxing.com/*",
+        "*://*.chaoxing.cn/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "*://*.chaoxing.com/*",
+        "*://*.chaoxing.cn/*"
+      ],
+      "js": [
+        "hub.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://*.chaoxing.com/knowledge/cards*",
+        "*://*.chaoxing.com/mooc-ans/knowledge/cards*",
+        "*://*.chaoxing.com/ananas/modules/*",
+        "*://*.chaoxing.com/mycourse/studentstudy*",
+        "*://*.chaoxing.com/mooc-ans/mycourse/studentstudy*",
+        "*://*.chaoxing.com/mooc2-ans/mycourse/stu*",
+        "*://*.chaoxing.com/mooc2-ans/mycourse/studentcourse*",
+        "*://*.chaoxing.com/mycourse/studentcourse*",
+        "*://*.chaoxing.cn/knowledge/cards*",
+        "*://*.chaoxing.cn/ananas/modules/*",
+        "*://*.chaoxing.cn/mycourse/studentstudy*",
+        "*://*.chaoxing.cn/mooc2-ans/mycourse/stu*",
+        "*://*.chaoxing.cn/mooc2-ans/mycourse/studentcourse*",
+        "*://*.chaoxing.cn/mycourse/studentcourse*"
+      ],
+      "js": [
+        "study.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

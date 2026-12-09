@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <title>学习通助手 · 更新中心</title>
+  <link rel="stylesheet" href="updater.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="identity">
+        <img src="../assets/icon.png" alt="" width="46" height="46">
+        <div>
+          <p class="kicker">桌面版更新中心</p>
+          <h1>学习通助手</h1>
+        </div>
+      </div>
+      <div class="version-chip">v<span id="appVersion">8.0.0</span></div>
+    </header>
+
+    <section class="status-board" aria-labelledby="statusTitle">
+      <div>
+        <p class="section-label">当前运行</p>
+        <h2 id="statusTitle">只处理你正在看的页面</h2>
+        <p class="lede">自动答题和自动刷课不会遍历其他课程。更新由你决定，检查不会上传账号、Cookie 或学习记录。</p>
+      </div>
+      <div class="status-stamp" aria-hidden="true">
+        <span>LOCAL</span>
+        <strong>ONLY</strong>
+      </div>
+    </section>
+
+    <section class="preferences" aria-labelledby="preferenceTitle">
+      <div>
+        <p class="section-label">自动检查</p>
+        <h2 id="preferenceTitle">只提醒，不擅自安装</h2>
+      </div>
+      <div class="switches">
+        <label>
+          <input id="autoCheckApp" type="checkbox">
+          <span><strong>应用新版本</strong><small>你手动确认后才下载</small></span>
+        </label>
+        <label>
+          <input id="autoCheckAdapter" type="checkbox">
+          <span><strong>学习通适配</strong><small>只下载页面元素规则</small></span>
+        </label>
+      </div>
+    </section>
+
+    <div class="update-grid">
+      <article class="update-card app-card">
+        <div class="card-index">A</div>
+        <div class="card-copy">
+          <p class="section-label">应用版本</p>
+          <h2>助手软件更新</h2>
+          <p>安装包只来自本项目的 GitHub Release，并会校验 SHA-256。</p>
+          <div class="version-row">
+            <span>当前 <strong id="currentApp">8.0.0</strong></span>
+            <span>最新 <strong id="latestApp">尚未检查</strong></span>
+          </div>
+          <p class="result" id="appResult" aria-live="polite">点击检查可获取最新版本。</p>
+          <div class="actions">
+            <button class="button primary" id="checkApp" type="button">检查应用更新</button>
+            <button class="button ghost" id="downloadApp" type="button" hidden>下载并安装</button>
+            <button class="text-button" id="skipApp" type="button" hidden>跳过此版本</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="update-card adapter-card">
+        <div class="card-index">B</div>
+        <div class="card-copy">
+          <p class="section-label">平台兼容</p>
+          <h2>学习通适配更新</h2>
+          <p>学习通页面结构变化时，只更新白名单内的页面元素规则，不执行远程脚本。</p>
+          <div class="version-row">
+            <span>当前 <strong id="currentAdapter">读取中</strong></span>
+            <span>最新 <strong id="latestAdapter">尚未检查</strong></span>
+          </div>
+          <p class="result" id="adapterResult" aria-live="polite">点击检查学习通页面适配。</p>
+          <div class="actions">
+            <button class="button primary" id="checkAdapter" type="button">检查适配更新</button>
+            <button class="button ghost" id="installAdapter" type="button" hidden>更新适配并刷新</button>
+            <button class="text-button" id="skipAdapter" type="button" hidden>跳过此版本</button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <footer class="footer">
+      <p>两个更新通道都可以拒绝。应用更新负责功能变化；学习通适配只负责页面结构变化。</p>
+      <button class="text-button" id="openRelease" type="button">打开 GitHub 发布页</button>
+    </footer>
+  </main>
+  <script src="updater.js"></script>
+</body>
+</html>

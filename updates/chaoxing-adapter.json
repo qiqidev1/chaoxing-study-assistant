@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "adapterVersion": "2026.12.09-v8.0.0",
+  "updatedAt": "2026-12-09",
+  "notes": "v8.0.0 基础适配规则。只包含页面元素选择器，不包含脚本，不需要登录信息或个人凭据。",
+  "selectors": {
+    "questionContainers": [
+      ".questionLi",
+      ".TiMu",
+      ".queBox",
+      ".question-item",
+      ".questionItem",
+      ".question_box",
+      ".TiMuList > .TiMu",
+      "[data-questionid]",
+      "[data-question-id]",
+      "[data-qid]",
+      ".Zy_TItle ~ .Zy_ulTop"
+    ],
+    "optionNodes": [
+      ".answerBg",
+      ".answerBg_dx",
+      "[qid][role=\"radio\"]",
+      "[qid][role=\"checkbox\"]",
+      "input[type=\"radio\"]",
+      "input[type=\"checkbox\"]"
+    ],
+    "taskCards": [
+      ".ans-attach-ct",
+      ".ans-attach",
+      "[jobid]",
+      "[data-jobid]"
+    ],
+    "chapterItems": [
+      ".chapter_item",
+      "li.chapter_item",
+      ".catalog_item",
+      ".posCatalog_active",
+      ".catalog_name"
+    ],
+    "nextButtons": [
+      "#prevNextFocusNext",
+      ".prev_next.next",
+      ".nextChapter",
+      "#next",
+      ".next_btn",
+      "a[onclick*=\"next\"]",
+      "span[onclick*=\"next\"]"
+    ],
+    "media": [
+      "video",
+      "audio"
+    ]
+  }
+}

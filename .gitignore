@@ -1,0 +1,22 @@
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+out/
+
+# 运行期日志与调试残留
+*.log
+sw.err
+sw.out
+probe_*.js
+_*.mjs
+patch_*.py
+
+# 本地备份
+backup-orig/
+_v800_backup/
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
