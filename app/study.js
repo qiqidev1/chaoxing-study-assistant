@@ -18,7 +18,12 @@
   window.__CX_STUDY_LOADED__ = true;
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const clean = (value) => String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+  const clean = (value) => {
+    const s = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+    // 超星用 font-cxsecret 把题干/选项的字形打乱（码位保留、字形替换），
+    // 这里按 font-decode.js 内置的逆映射还原成真字，否则模型只会看到一堆生僻字。
+    return (typeof window.__xsDecode === 'function') ? window.__xsDecode(s) : s;
+  };
   const log = (...a) => console.log('%c[学习]', 'color:#16a34a', ...a);
   const CFG_KEY = 'study_cfg_v2';
 
@@ -243,7 +248,7 @@
     if (/\/ananas\/modules\/book\//.test(u)) return 'mod-book';
     if (/\/ananas\/modules\/hyperlink\//.test(u)) return 'mod-link';
     if (/\/ananas\/modules\/work\//.test(u)) return 'mod-work';
-    if (/\/mooc-ans\/work\/(?:selectWorkQuestion|selectWork|doWork|look|view)/i.test(u)) return 'mod-work';
+    if (/\/mooc-ans\/work\/(?:selectWorkQuestion|selectWork|doHomeWork|doWork|look|view)/i.test(u)) return 'mod-work';
     if (/\/knowledge\/cards/.test(u)) return 'cards';
     // 大版本课程壳页（mooc2-ans/mycourse/stu）与目录帧（mooc2-ans/mycourse/studentcourse）
     if (/\/mooc2-ans\/mycourse\/studentcourse/.test(u)) return 'catalog';
@@ -730,7 +735,7 @@
         if (!parsed || parsed.reqId !== reqId) return;
         finish(parsed.result || null);
       };
-      const timer = setTimeout(() => finish(null), 180000);
+      const timer = setTimeout(() => finish(null), 20000);
       try { doc.addEventListener('dsh-study-cx-result', onResult); } catch (_e) { return finish(null); }
       try {
         doc.dispatchEvent(new CustomEvent('dsh-study-cx', { detail: JSON.stringify({ reqId: reqId, action: 'answer', payload: payload }) }));
@@ -748,7 +753,7 @@
     };
     let response = null;
     try {
-      response = await runtimeRequest({ type: 'study-answer-question', payload: body });
+      response = await runtimeRequest({ type: 'study-answer-question', payload: body }, 20000);
     } catch (_e) {
       response = null;
     }
@@ -825,7 +830,7 @@
     const upper = answer.toUpperCase();
     const picked = [];
     const letters = new Set();
-    const direct = upper.match(/^[A-H](?:\s*[#、,，;；/]\s*[A-H])*$/);
+    const direct = upper.match(/^[A-H](?:\s*[#、,，;；/|｜]\s*[A-H])*$/);
     if (direct) {
       upper.split(/[^A-H]+/).forEach((letter) => {
         if (letter) letters.add(letter);
@@ -1008,7 +1013,7 @@
   }
 
   function isCourseTaskPointContext() {
-    if (!/\/ananas\/modules\/work\/|\/mooc-ans\/work\/(?:selectWorkQuestion|selectWork|doWork|look|view)/i.test(location.href)) return false;
+    if (!/\/ananas\/modules\/work\/|\/mooc-ans\/work\/(?:selectWorkQuestion|selectWork|doHomeWork|doWork|look|view)/i.test(location.href)) return false;
     let topHref = '';
     try { topHref = String(window.top && window.top.location && window.top.location.href || ''); } catch (_e) { /* cross-origin */ }
     if (/\/knowledge\/cards|\/mycourse\/studentstudy|\/mooc2-ans\/mycourse\/stu/i.test(topHref)) return true;
@@ -1028,9 +1033,32 @@
 
   function taskOptionFromInput(input, index) {
     const label = input.closest('label') || (input.id ? document.querySelector(`label[for="${CSS.escape(input.id)}"]`) : null);
+    const holder = input.closest('li.before-after-checkbox, li, .answer_p, .answerList, .answer-item, .option, .choice, .clearfix') || label;
+    let text = '';
+    if (holder) {
+      const aria = holder.getAttribute ? holder.getAttribute('aria-label') : '';
+      if (aria) text = String(aria);
+      if (!text) {
+        const after = holder.querySelector('a.after, .after');
+        if (after) text = String(after.textContent || '');
+      }
+      if (!text) {
+        const clone = holder.cloneNode(true);
+        Array.from(clone.querySelectorAll('.num_option, .num, input, label, .before')).forEach((n) => {
+          if (n.parentNode) n.parentNode.removeChild(n);
+        });
+        text = String(clone.textContent || '');
+      }
+    }
+    if (!text) text = (label && label.innerText) || input.getAttribute('aria-label') || input.value || '';
+    text = String(text)
+      .replace(/\s*(选择|勾选|多项选择|单项选择)\s*$/, '')
+      .replace(/^\s*[A-Ha-h]\s*[.、．)）:：\s]?\s*/, '')
+      .replace(/\s+/g, ' ')
+      .trim();
     return {
       letter: letterAt(index),
-      text: clean((label && label.innerText) || input.getAttribute('aria-label') || input.value || ''),
+      text: clean(text),
       node: label || input,
       input,
     };
@@ -1167,6 +1195,15 @@
         } else {
           const choice = pickOption(pending.options, answer.raw);
           applied = clickChoice(choice);
+        }
+        if (!applied) {
+          log('任务点题未勾上', {
+            type: pending.type,
+            answer: answer.raw,
+            options: (pending.options || []).map((o) => String(o.letter) + ':' + String(o.text || '').slice(0, 30)),
+            hasInput: (pending.options || []).map((o) => !!(o && o.input)),
+            hasNode: (pending.options || []).map((o) => !!(o && o.node)),
+          });
         }
         if (applied) {
           answerState.answeredAt = Date.now();

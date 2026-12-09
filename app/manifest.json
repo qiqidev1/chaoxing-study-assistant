@@ -109,6 +109,7 @@
         "*://*.chaoxing.cn/mycourse/studentcourse*"
       ],
       "js": [
+        "font-decode.js",
         "study.js"
       ],
       "run_at": "document_idle",
